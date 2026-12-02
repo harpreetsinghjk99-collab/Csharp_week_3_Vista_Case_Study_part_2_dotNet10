@@ -1,31 +1,46 @@
-# Vista Trainers Case Study — Part 1
+# Vista Case Study — Week 3 EF Core Lab
 
-A .NET 10 console application for the Week 2 Vista Trainers exercise. It builds the initial training database using Entity Framework Core 10 and SQLite. The console program lists the seeded categories and trainers.
+This .NET 10 solution contains the four console applications from the Week 3 lab. Each project uses Entity Framework Core 10.0.15, has its own initial migration, and prints the path to its SQLite database. Databases are saved in Documents, with the local application data directory as a fallback.
 
-## Run locally
+| Task | Project | What to inspect |
+| --- | --- | --- |
+| 1. Vista Trainers | `Vista.App` | Categories, trainers, the trainer-category join table, and sessions |
+| 2. Blog Along | `Blogging.App` | A one-to-many relationship and create, read, update, and delete operations |
+| 3. Timesheets | `Timesheets.App` | Timesheets linked to staff, clients, and locations |
+| 4. Student System | `StudentSystem.App` | Student enrolments, homework, course resources, and course-cost reports |
 
-Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). From the repository root, run:
+## Run the exercises
+
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and run these commands from the solution directory.
 
 ```sh
 dotnet tool restore
 dotnet build Vista.slnx
+
 dotnet ef database update --project Vista.App
 dotnet run --project Vista.App
+
+dotnet run --project Blogging.App
+
+dotnet ef database update --project Timesheets.App
+dotnet run --project Timesheets.App
+
+dotnet ef database update --project StudentSystem.App
+dotnet run --project StudentSystem.App
 ```
 
-In Visual Studio 2026, open `Vista.slnx` and set `Vista.App` as the startup project. Select `Vista.App` as the default project in Package Manager Console and run `Update-Database` before starting the application.
+In Visual Studio 2026, open `Vista.slnx`. For the exercise you want to run, set its project as the startup project and select it as the default project in Package Manager Console. Run `Update-Database` before starting Vista Trainers, Timesheets, or Student System. Blog Along applies its initial migration when it runs.
 
-The app prints the database path. SQLite uses `vista.trainers.net10.db` in your Documents folder, or the local application data folder if the operating system reports no Documents folder.
+## Follow the lab
 
-## Explore the model
+- **Vista Trainers** uses the Part 1 model, migration, and sample data. The console lists categories and trainers.
+- **Blog Along** follows the [Microsoft EF Core Getting Started guide](https://learn.microsoft.com/en-us/ef/core/get-started/overview/first-app). Set breakpoints after each `SaveChanges()` call and refresh the Blogs and Posts tables in DB Browser for SQLite. The final step deletes the blog created during that run and its post.
+- **Timesheets** uses required links from each timesheet to a staff member, client, and location. Client contact fields are optional. The console shows the linked records and minutes worked.
+- **Student System** uses a composite key for student-course enrolments and materialises prices before aggregating decimals in C#. The four reports show student homework, course resources, courses with more than five resources, and student course costs. Seed data includes a student with no enrolments and a course with six resources.
 
-- `Category` and `Trainer` have a many-to-many relationship through `TrainerCategory`. Its composite key is `(TrainerId, CategoryCode)`. SQLite restricts deletion of a trainer or category while an assignment references it.
-- Each `Session` belongs to a trainer and can have a nullable booking reference.
-- `TrainersDbContext` contains the relationship configuration and seed data. The initial migration creates and seeds 5 categories, 4 trainers, 7 trainer-category assignments, and 36 sessions.
-
-Use a SQLite browser to inspect the tables. After changing the model or seed data, add and apply a migration to update the existing database.
+To update a database after changing its model or seed data, scaffold a new migration for that project and apply it. For example:
 
 ```sh
-dotnet ef migrations add DescribeYourChange --project Vista.App --output-dir Data/Migrations
-dotnet ef database update --project Vista.App
+dotnet ef migrations add DescribeYourChange --project StudentSystem.App --output-dir Data/Migrations
+dotnet ef database update --project StudentSystem.App
 ```

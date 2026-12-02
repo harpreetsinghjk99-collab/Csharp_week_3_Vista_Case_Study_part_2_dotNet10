@@ -1,3 +1,6 @@
 <Solution>
   <Project Path="Vista.App/Vista.App.csproj" />
+  <Project Path="Blogging.App/Blogging.App.csproj" />
+  <Project Path="Timesheets.App/Timesheets.App.csproj" />
+  <Project Path="StudentSystem.App/StudentSystem.App.csproj" />
 </Solution>
